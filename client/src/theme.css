@@ -1,0 +1,254 @@
+:root[data-theme="light"] {
+  color: #1b2923;
+  background: #f4f7f5;
+  --bg: #f4f7f5;
+  --panel: #ffffff;
+  --panel2: #f4f7f5;
+  --border: #dce5e0;
+  --muted: #64746d;
+}
+
+:root[data-theme="light"] body,
+:root[data-theme="light"] .app-shell,
+:root[data-theme="light"] .landing,
+:root[data-theme="light"] .auth-page {
+  color: #1b2923;
+  background: #f4f7f5;
+}
+
+:root[data-theme="light"] .sidebar,
+:root[data-theme="light"] .panel,
+:root[data-theme="light"] .metric,
+:root[data-theme="light"] .account-card,
+:root[data-theme="light"] .budget-card,
+:root[data-theme="light"] .debt-card,
+:root[data-theme="light"] .goal-card,
+:root[data-theme="light"] .auth-card,
+:root[data-theme="light"] .modal,
+:root[data-theme="light"] .preview,
+:root[data-theme="light"] .feature-grid article {
+  background: #ffffff;
+}
+
+:root[data-theme="light"] .topbar {
+  background: rgba(255, 255, 255, .94);
+}
+
+:root[data-theme="light"] .main-area,
+:root[data-theme="light"] .landing,
+:root[data-theme="light"] .auth-page {
+  background: #f4f7f5;
+}
+
+:root[data-theme="light"] .nav-link {
+  color: #56665f;
+}
+
+:root[data-theme="light"] .nav-link:hover,
+:root[data-theme="light"] .icon-button,
+:root[data-theme="light"] .secondary,
+:root[data-theme="light"] .panel-head select,
+:root[data-theme="light"] .preview-card {
+  color: #24342d;
+  background: #f1f5f3;
+}
+
+:root[data-theme="light"] .nav-link.active {
+  color: #087a53;
+  background: #e6f5ee;
+}
+
+:root[data-theme="light"] .text-button,
+:root[data-theme="light"] .hero-copy h1,
+:root[data-theme="light"] .feature-grid h3,
+:root[data-theme="light"] .auth-heading h1,
+:root[data-theme="light"] .modal-head h2,
+:root[data-theme="light"] .transaction-row strong,
+:root[data-theme="light"] td,
+:root[data-theme="light"] .account-card h3 {
+  color: #1b2923;
+}
+
+:root[data-theme="light"] .hero-copy > p,
+:root[data-theme="light"] .eyebrow,
+:root[data-theme="light"] .feature-grid p,
+:root[data-theme="light"] .auth-card label,
+:root[data-theme="light"] .form-grid label,
+:root[data-theme="light"] .panel-head p,
+:root[data-theme="light"] .transaction-row small,
+:root[data-theme="light"] th {
+  color: #64746d;
+}
+
+:root[data-theme="light"] .auth-card input,
+:root[data-theme="light"] .form-grid input,
+:root[data-theme="light"] .form-grid select,
+:root[data-theme="light"] .toolbar input {
+  color: #1b2923;
+  background: #ffffff;
+}
+
+:root[data-theme="light"] .badge {
+  color: #40534a;
+  background: #edf2ef;
+}
+
+:root[data-theme="light"] .progress {
+  background: #e6ece9;
+}
+
+:root[data-theme="light"] .goal-ring:before {
+  background: #ffffff;
+}
+
+:root[data-theme="light"] .preview-top {
+  border-color: var(--border);
+}
+
+:root[data-theme="light"] .logo {
+  color: #1b2923;
+}
+
+:root[data-theme="light"] .primary,
+:root[data-theme="light"] .primary:hover {
+  color: #07100d;
+}
+
+.forgot-link {
+  align-self: flex-end;
+  margin-top: -8px;
+  color: var(--green);
+  font-size: 13px;
+}
+
+.auth-description {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.success-banner {
+  border: 1px solid rgba(71, 215, 161, .35);
+  background: rgba(71, 215, 161, .09);
+  color: var(--green);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+
+.dev-reset-link {
+  color: var(--green);
+  font-size: 14px;
+  text-align: center;
+}
+
+.profile-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, .7fr) minmax(0, 1.8fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.profile-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 28px 18px;
+}
+
+.profile-avatar {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #1d4a3b;
+  color: #82dfbd;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.form-grid input[type="file"] {
+  height: auto;
+  min-width: 0;
+  padding: 8px;
+}
+
+.profile-card h2 {
+  margin: 15px 0 5px;
+  font-size: 20px;
+}
+
+.profile-card p,
+.settings-intro p,
+.profile-form-panel label small {
+  color: var(--muted);
+}
+
+.profile-card p {
+  margin: 0 0 14px;
+  font-size: 13px;
+}
+
+.settings-intro {
+  margin-bottom: 20px;
+}
+
+.settings-intro h2 {
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+
+.settings-intro p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.profile-form-panel label small {
+  font-size: 11px;
+}
+
+.avatar-link {
+  text-decoration: none;
+}
+
+@media (max-width: 720px) {
+  .profile-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sidebar {
+  overflow: hidden;
+}
+
+.sidebar nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #3a4a43 transparent;
+}
+
+.sidebar nav .nav-link {
+  flex-shrink: 0;
+}
+
+.sidebar nav::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar nav::-webkit-scrollbar-thumb {
+  border-radius: 6px;
+  background: #3a4a43;
+}

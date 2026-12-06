@@ -1,0 +1,24 @@
+{
+  "name": "finora",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w server && npm run build -w client",
+    "test": "npm run test -w server && npm run test:netlify",
+    "test:netlify": "node --test tests/netlify-proxy.test.mjs",
+    "db:migrate": "npm run prisma:migrate -w server",
+    "db:deploy": "npm run prisma:deploy -w server",
+    "db:seed": "npm run prisma:seed -w server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.17",
+    "@neon/env": "^2.1.20"
+  }
+}

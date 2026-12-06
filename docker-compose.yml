@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: finora
+      POSTGRES_USER: finora
+      POSTGRES_PASSWORD: finora
+    ports:
+      - "5432:5432"
+    volumes:
+      - finora-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finora -d finora"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  api:
+    build: ./server
+    environment:
+      DATABASE_URL: postgresql://finora:finora@db:5432/finora?schema=public
+      SESSION_SECRET: change-this-to-at-least-32-random-characters
+      CLIENT_URL: http://localhost:5173
+      NODE_ENV: production
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+    ports:
+      - "4000:4000"
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    build: ./client
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
+volumes:
+  finora-db:

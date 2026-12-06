@@ -1,0 +1,265 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+enum AccountType {
+  CASH
+  SAVINGS
+  CURRENT
+  CREDIT_CARD
+  DIGITAL_WALLET
+  OTHER
+}
+enum TransactionType {
+  INCOME
+  EXPENSE
+  TRANSFER
+}
+enum BudgetStatus {
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+enum GoalStatus {
+  ACTIVE
+  COMPLETED
+  PAUSED
+}
+enum RecurrenceFrequency {
+  DAILY
+  WEEKLY
+  MONTHLY
+  QUARTERLY
+  YEARLY
+}
+enum RecurrenceStatus {
+  ACTIVE
+  PAUSED
+  CANCELLED
+}
+enum DebtStatus {
+  ACTIVE
+  PAID
+  PAUSED
+}
+
+model User {
+  id String @id @default(cuid())
+  name String
+  email String @unique
+  passwordHash String
+  passwordResetTokens PasswordResetToken[]
+  emailVerifiedAt DateTime?
+  preferredCurrency String @default("NGN")
+  avatarDataUrl String? @db.Text
+  timezone String @default("Africa/Lagos")
+  dateFormat String @default("DD/MM/YYYY")
+  theme String @default("dark")
+  notificationPreferences Json @default("{\"budget\":true,\"recurring\":true,\"debt\":true,\"savings\":true}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sessions Session[]
+  accounts FinancialAccount[]
+  transactions Transaction[]
+  categories TransactionCategory[]
+  budgets Budget[]
+  goals SavingsGoal[]
+  recurring RecurringTransaction[]
+  debts Debt[]
+  notifications Notification[]
+  auditLogs AuditLog[]
+}
+model PasswordResetToken {
+  id String @id @default(cuid())
+  userId String
+  tokenHash String @unique
+  expiresAt DateTime
+  usedAt DateTime?
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, expiresAt])
+}
+model Session {
+  id String @id @default(cuid())
+  tokenHash String @unique
+  userId String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+}
+model FinancialAccount {
+  id String @id @default(cuid())
+  userId String
+  name String
+  type AccountType
+  currency String
+  openingBalance Decimal @default(0) @db.Decimal(20, 2)
+  currentBalance Decimal @default(0) @db.Decimal(20, 2)
+  description String?
+  archived Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[] @relation("AccountTransactions")
+  destinationTransactions Transaction[] @relation("TransferDestination")
+  contributions SavingsContribution[]
+  @@index([userId, archived])
+}
+model TransactionCategory {
+  id String @id @default(cuid())
+  userId String
+  name String
+  type TransactionType
+  color String @default("#10b981")
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+  budgets Budget[]
+  recurring RecurringTransaction[]
+  @@unique([userId, name, type])
+}
+model Transaction {
+  id String @id @default(cuid())
+  userId String
+  accountId String
+  categoryId String?
+  destinationAccountId String?
+  type TransactionType
+  description String
+  amount Decimal @db.Decimal(20, 2)
+  date DateTime
+  paymentMethod String?
+  notes String?
+  receiptUrl String?
+  idempotencyKey String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account FinancialAccount @relation("AccountTransactions", fields: [accountId], references: [id])
+  destinationAccount FinancialAccount? @relation("TransferDestination", fields: [destinationAccountId], references: [id])
+  category TransactionCategory? @relation(fields: [categoryId], references: [id])
+  @@unique([userId, idempotencyKey])
+  @@index([userId, date])
+  @@index([userId, type])
+}
+model Budget {
+  id String @id @default(cuid())
+  userId String
+  categoryId String
+  name String
+  amount Decimal @db.Decimal(20, 2)
+  period String @default("monthly")
+  startDate DateTime
+  endDate DateTime?
+  status BudgetStatus @default(ACTIVE)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category TransactionCategory @relation(fields: [categoryId], references: [id])
+  @@index([userId, status])
+}
+model SavingsGoal {
+  id String @id @default(cuid())
+  userId String
+  name String
+  targetAmount Decimal @db.Decimal(20, 2)
+  currentAmount Decimal @default(0) @db.Decimal(20, 2)
+  targetDate DateTime?
+  description String?
+  status GoalStatus @default(ACTIVE)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contributions SavingsContribution[]
+  @@index([userId, status])
+}
+model SavingsContribution {
+  id String @id @default(cuid())
+  goalId String
+  accountId String
+  amount Decimal @db.Decimal(20, 2)
+  type String @default("CONTRIBUTION")
+  date DateTime @default(now())
+  note String?
+  createdAt DateTime @default(now())
+  goal SavingsGoal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  account FinancialAccount @relation(fields: [accountId], references: [id])
+  @@index([goalId, date])
+}
+model RecurringTransaction {
+  id String @id @default(cuid())
+  userId String
+  accountId String
+  categoryId String?
+  type TransactionType
+  description String
+  amount Decimal @db.Decimal(20, 2)
+  frequency RecurrenceFrequency
+  nextRun DateTime
+  lastRun DateTime?
+  status RecurrenceStatus @default(ACTIVE)
+  paymentMethod String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category TransactionCategory? @relation(fields: [categoryId], references: [id])
+  @@index([userId, status, nextRun])
+}
+model Debt {
+  id String @id @default(cuid())
+  userId String
+  name String
+  creditor String
+  originalAmount Decimal @db.Decimal(20, 2)
+  outstandingBalance Decimal @db.Decimal(20, 2)
+  interestRate Decimal @default(0) @db.Decimal(8, 4)
+  monthlyRepayment Decimal @db.Decimal(20, 2)
+  dueDate DateTime?
+  notes String?
+  status DebtStatus @default(ACTIVE)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  repayments DebtRepayment[]
+  @@index([userId, status])
+}
+model DebtRepayment {
+  id String @id @default(cuid())
+  debtId String
+  amount Decimal @db.Decimal(20, 2)
+  date DateTime
+  accountId String?
+  note String?
+  createdAt DateTime @default(now())
+  debt Debt @relation(fields: [debtId], references: [id], onDelete: Cascade)
+  @@index([debtId, date])
+}
+model Notification {
+  id String @id @default(cuid())
+  userId String
+  title String
+  message String
+  type String
+  read Boolean @default(false)
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, read, createdAt])
+}
+model AuditLog {
+  id String @id @default(cuid())
+  userId String
+  action String
+  entity String
+  entityId String?
+  metadata Json?
+  ipAddress String?
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, createdAt])
+}

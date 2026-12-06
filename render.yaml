@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: fincrest-api
+    runtime: node
+    region: frankfurt
+    buildCommand: npm ci && npm run prisma:generate -w server && npm run build -w server
+    preDeployCommand: npm run prisma:deploy -w server
+    startCommand: npm run start -w server
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_URL_UNPOOLED
+        sync: false
+      - key: CLIENT_URL
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
